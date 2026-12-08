@@ -10,7 +10,6 @@ export interface StationLiveState {
   status?: "running" | "idle" | "fault";
   cycleTimeSec?: number;
   yieldPct?: number;
-  temperatureC?: number;
   torqueNm?: number;
   rpm?: number;
   passed?: boolean;
@@ -41,7 +40,6 @@ class MetricsStore {
         status: event.status,
         cycleTimeSec: event.cycleTimeSec,
         yieldPct: event.yieldPct,
-        temperatureC: event.temperatureC,
       });
     } else {
       this.stations.set(event.stationId, {

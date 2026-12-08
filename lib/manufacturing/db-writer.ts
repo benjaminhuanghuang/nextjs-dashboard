@@ -1,21 +1,26 @@
 import { db } from "@/lib/db";
-import { productionEvents } from "@/lib/db/schema";
+import { dynoEvents, plcEvents } from "@/lib/db/schema";
 import { onProductionEvent } from "./bus";
 import type { ProductionEvent } from "./types";
 
-function toRow(event: ProductionEvent) {
-  return {
-    kind: event.kind,
+function insertEvent(event: ProductionEvent) {
+  if (event.kind === "dyno") {
+    return db.insert(dynoEvents).values({
+      serial: event.serial,
+      stationId: event.stationId,
+      torqueNm: event.torqueNm,
+      rpm: event.rpm,
+      cycleTimeSec: event.cycleTimeSec,
+      passed: event.passed,
+    });
+  }
+  return db.insert(plcEvents).values({
     serial: event.serial,
     stationId: event.stationId,
-    status: event.kind === "plc" ? event.status : null,
+    status: event.status,
     cycleTimeSec: event.cycleTimeSec,
-    yieldPct: event.kind === "plc" ? event.yieldPct : null,
-    temperatureC: event.kind === "plc" ? event.temperatureC : null,
-    torqueNm: event.kind === "dyno" ? event.torqueNm : null,
-    rpm: event.kind === "dyno" ? event.rpm : null,
-    passed: event.kind === "dyno" ? event.passed : null,
-  };
+    yieldPct: event.yieldPct,
+  });
 }
 
 declare global {
@@ -24,11 +29,9 @@ declare global {
 
 if (!globalThis.__dbWriterRegistered) {
   onProductionEvent((event) => {
-    db.insert(productionEvents)
-      .values(toRow(event))
-      .catch((error) => {
-        console.error("Failed to persist production event", error);
-      });
+    insertEvent(event).catch((error) => {
+      console.error("Failed to persist production event", error);
+    });
   });
   globalThis.__dbWriterRegistered = true;
 }

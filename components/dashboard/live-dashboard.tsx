@@ -259,10 +259,6 @@ export function LiveDashboard({
                     <p className="text-muted-foreground">Yield</p>
                     <p className="tabular-nums font-medium">{station.yieldPct}%</p>
                   </div>
-                  <div>
-                    <p className="text-muted-foreground">Temp</p>
-                    <p className="tabular-nums font-medium">{station.temperatureC}°C</p>
-                  </div>
                 </>
               ) : (
                 <>

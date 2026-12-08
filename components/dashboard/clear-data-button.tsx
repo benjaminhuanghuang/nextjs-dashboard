@@ -48,9 +48,9 @@ export function ClearDataButton() {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <p className="text-sm text-muted-foreground">
-          Deletes every row in <code>production_events</code> (Neon) and resets
-          the live metrics store — Line Watcher and History Data both go back
-          to empty. Does not stop the simulators above.
+          Deletes every row in <code>dyno_events</code> and <code>plc_events</code>{" "}
+          (Neon) and resets the live metrics store — Line Watcher and History
+          Data both go back to empty. Does not stop the simulators above.
         </p>
         <AlertDialog open={open} onOpenChange={setOpen}>
           <AlertDialogTrigger

@@ -10,7 +10,6 @@ interface PlcPayload {
   status: StationStatus;
   cycleTimeSec: number;
   yieldPct: number;
-  temperatureC: number;
 }
 
 function isPlcPayload(body: unknown): body is PlcPayload {
@@ -22,8 +21,7 @@ function isPlcPayload(body: unknown): body is PlcPayload {
     typeof b.status === "string" &&
     VALID_STATUSES.includes(b.status as StationStatus) &&
     typeof b.cycleTimeSec === "number" &&
-    typeof b.yieldPct === "number" &&
-    typeof b.temperatureC === "number"
+    typeof b.yieldPct === "number"
   );
 }
 

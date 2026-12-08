@@ -23,7 +23,7 @@ function clamp(value: number, min: number, max: number) {
 const state = new Map(
   STATIONS.map((s) => [
     s.stationId,
-    { cycleTimeSec: s.baselineCycle, yieldPct: 97, temperatureC: 38, faultTicksRemaining: 0 },
+    { cycleTimeSec: s.baselineCycle, yieldPct: 97, faultTicksRemaining: 0 },
   ])
 );
 
@@ -51,7 +51,6 @@ function tickStation(station: (typeof STATIONS)[number]) {
     82,
     99.5
   );
-  s.temperatureC = clamp(s.temperatureC + (Math.random() - 0.5) * 1.2, 32, 52);
 
   const event: PlcEvent = {
     kind: "plc",
@@ -60,7 +59,6 @@ function tickStation(station: (typeof STATIONS)[number]) {
     status,
     cycleTimeSec: Math.round(s.cycleTimeSec * 10) / 10,
     yieldPct: Math.round(s.yieldPct * 10) / 10,
-    temperatureC: Math.round(s.temperatureC * 10) / 10,
     timestamp: new Date().toISOString(),
   };
   emitProductionEvent(event);

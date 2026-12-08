@@ -45,7 +45,7 @@ flowchart TD
     Metrics --> SSE["SSE stream<br/>GET /api/stream"]
     SSE --> LineWatcher["Line Watcher page<br/>EventSource in browser"]
 
-    DBWriter --> Neon[("demo: Postgres (Neon)<br/>prod split:<br/>MySQL → stations/serials/work-orders<br/>ClickHouse → production_events telemetry")]
+    DBWriter --> Neon[("demo: Postgres (Neon)<br/>dyno_events + plc_events<br/>prod split:<br/>MySQL → stations/serials/work-orders<br/>ClickHouse → event telemetry")]
     Neon --> EventsAPI["GET /api/events"]
     Neon --> UnitsAPI["GET /api/units/:serial"]
     EventsAPI --> History["History Data page"]
@@ -55,9 +55,9 @@ flowchart TD
 - **Producers** — either the in-process services (toggled from the Data Source page) or the standalone `pnpm sim:dyno` / `sim:plc` scripts (POSTing over REST). Both feed the same event bus. In a real plant the Dyno bench / PLCs would speak **OPC-UA, Modbus, or MQTT** rather than raw HTTP, with a gateway translating into the bus.
 - **Event bus** — this demo uses a single in-process `EventEmitter`, which only works within one Node process. At industrial scale (many lines, many consumers, needs replay/audit) this becomes **Kafka or Redpanda**: durable, partitioned by station/line, survives consumer restarts, and lets the DB writer and SSE fan-out scale independently instead of sharing one process.
 - **Metrics store** — here it's a plain `Map` in memory, which breaks the moment ingest and the dashboard aren't the same server instance. The production equivalent is **Redis**: a hash per station for "latest state" (sub-ms reads) plus Pub/Sub (or Streams) so any number of dashboard-serving instances can fan out live updates.
-- **MySQL vs ClickHouse** — the single `production_events` Postgres table here is really two different workloads mashed together:
+- **MySQL vs ClickHouse** — `dyno_events` and `plc_events` here are really two different workloads mashed into one Postgres instance:
   - **MySQL** (or Postgres) for low-volume, relational, transactional data: station/line configuration, unit serial master records, work orders, user accounts — things with foreign keys that need ACID writes.
-  - **ClickHouse** for the high-volume, append-only telemetry itself (what `production_events` actually stores): a columnar OLAP store built for billions of rows and fast `GROUP BY station/time-bucket` aggregation, which is exactly the access pattern the History Data page's filters and bar chart use.
+  - **ClickHouse** for the high-volume, append-only telemetry itself (what `dyno_events` / `plc_events` actually store): a columnar OLAP store built for billions of rows and fast `GROUP BY station/time-bucket` aggregation, which is exactly the access pattern the History Data page's filters and bar chart use.
 - **Metrics store / SSE** power the live Line Watcher view; **DB writer / Neon** power the History Data page.
 
 ## Web URL

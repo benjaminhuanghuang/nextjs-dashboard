@@ -18,7 +18,6 @@ export interface PlcEvent {
   status: StationStatus;
   cycleTimeSec: number;
   yieldPct: number;
-  temperatureC: number;
   timestamp: string;
 }
 

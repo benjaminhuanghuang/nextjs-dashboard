@@ -16,21 +16,31 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-export const productionEvents = pgTable(
-  "production_events",
+export const dynoEvents = pgTable(
+  "dyno_events",
   {
     id: serial("id").primaryKey(),
-    kind: text("kind").notNull(),
     serial: text("serial").notNull(),
     stationId: integer("station_id").notNull(),
-    status: text("status"),
-    cycleTimeSec: real("cycle_time_sec"),
-    yieldPct: real("yield_pct"),
-    temperatureC: real("temperature_c"),
-    torqueNm: real("torque_nm"),
-    rpm: real("rpm"),
-    passed: boolean("passed"),
+    torqueNm: real("torque_nm").notNull(),
+    rpm: real("rpm").notNull(),
+    cycleTimeSec: real("cycle_time_sec").notNull(),
+    passed: boolean("passed").notNull(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
-  (table) => [index("production_events_serial_idx").on(table.serial)]
+  (table) => [index("dyno_events_serial_idx").on(table.serial)]
+);
+
+export const plcEvents = pgTable(
+  "plc_events",
+  {
+    id: serial("id").primaryKey(),
+    serial: text("serial").notNull(),
+    stationId: integer("station_id").notNull(),
+    status: text("status").notNull(),
+    cycleTimeSec: real("cycle_time_sec").notNull(),
+    yieldPct: real("yield_pct").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [index("plc_events_serial_idx").on(table.serial)]
 );

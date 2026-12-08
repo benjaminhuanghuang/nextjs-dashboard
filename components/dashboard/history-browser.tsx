@@ -35,7 +35,6 @@ interface EventRow {
   status: string | null;
   cycleTimeSec: number | null;
   yieldPct: number | null;
-  temperatureC: number | null;
   torqueNm: number | null;
   rpm: number | null;
   passed: boolean | null;
@@ -53,7 +52,7 @@ function describeRow(row: EventRow): string {
   if (row.kind === "dyno") {
     return `${row.torqueNm} Nm @ ${row.rpm} rpm (${row.passed ? "pass" : "fail"})`;
   }
-  return `${row.status}, yield ${row.yieldPct}%, ${row.temperatureC}°C`;
+  return `${row.status}, yield ${row.yieldPct}%`;
 }
 
 export function HistoryBrowser() {
@@ -181,7 +180,7 @@ export function HistoryBrowser() {
               <Input
                 value={serial}
                 onChange={(e) => setSerial(e.target.value)}
-                placeholder="UNIT-704311"
+                placeholder="UNIT-xxxxxx"
                 className="w-40"
               />
             </div>
