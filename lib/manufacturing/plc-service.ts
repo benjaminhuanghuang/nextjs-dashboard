@@ -13,7 +13,7 @@ const STATIONS = [
 // Same bucketing trick as dyno-service.ts, so both services refer to one
 // "unit" moving through the line without directly coordinating.
 function serialForNow() {
-  return `OPT-${Math.floor(Date.now() / TICK_MS)}`;
+  return `UNIT-${Math.floor(Date.now() / TICK_MS)}`;
 }
 
 function clamp(value: number, min: number, max: number) {

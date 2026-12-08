@@ -181,7 +181,7 @@ export function HistoryBrowser() {
               <Input
                 value={serial}
                 onChange={(e) => setSerial(e.target.value)}
-                placeholder="OPT-704311"
+                placeholder="UNIT-704311"
                 className="w-40"
               />
             </div>

@@ -17,8 +17,6 @@ import {
   CheckCircle2,
   CircleDot,
   Gauge,
-  Wifi,
-  WifiOff,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -111,19 +109,22 @@ function describeEvent(event: ProductionEvent): string {
   return `${name} (${event.serial}) — ${event.status}, yield ${event.yieldPct}%`;
 }
 
-export function LiveDashboard() {
+export function LiveDashboard({
+  onConnectionChange,
+}: {
+  onConnectionChange?: (connected: boolean) => void;
+}) {
   const [stations, setStations] = useState<StationLiveState[]>([]);
   const [events, setEvents] = useState<ProductionEvent[]>([]);
   const [chartData, setChartData] = useState<ChartPoint[]>([]);
   const [serialsSeen, setSerialsSeen] = useState<string[]>([]);
-  const [connected, setConnected] = useState(false);
   const { series: seriesColors, chrome } = useChartColors();
 
   useEffect(() => {
     const source = new EventSource("/api/stream");
 
-    source.onopen = () => setConnected(true);
-    source.onerror = () => setConnected(false);
+    source.onopen = () => onConnectionChange?.(true);
+    source.onerror = () => onConnectionChange?.(false);
 
     source.onmessage = (raw) => {
       const message: StreamMessage = JSON.parse(raw.data);
@@ -174,6 +175,7 @@ export function LiveDashboard() {
     };
 
     return () => source.close();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const plcStations = stations.filter((s) => s.kind === "plc");
@@ -190,7 +192,7 @@ export function LiveDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -226,21 +228,6 @@ export function LiveDashboard() {
               {passRate != null ? `${passRate.toFixed(0)}%` : "—"}
             </p>
             <p className="text-sm text-muted-foreground">last {dynoEvents.length} tests</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Stream
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex items-center gap-2">
-            {connected ? (
-              <Wifi className="size-5 text-[#0aac23]" />
-            ) : (
-              <WifiOff className="size-5 text-[#dc3c3d]" />
-            )}
-            <p className="text-sm">{connected ? "Connected (SSE)" : "Connecting…"}</p>
           </CardContent>
         </Card>
       </div>

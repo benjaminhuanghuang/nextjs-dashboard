@@ -10,7 +10,7 @@ const STATIONS = [
 // Same bucketing trick as sim-dyno.mjs, so both scripts refer to one "unit"
 // moving through the line without any direct coordination between processes.
 function serialForNow() {
-  return `OPT-${Math.floor(Date.now() / TICK_MS)}`;
+  return `UNIT-${Math.floor(Date.now() / TICK_MS)}`;
 }
 
 function clamp(value, min, max) {

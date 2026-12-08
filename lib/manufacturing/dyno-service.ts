@@ -8,7 +8,7 @@ const TICK_MS = 2500;
 // Buckets by wall-clock time so this service and plc-service.ts line up
 // readings under the same simulated unit serial without sharing state.
 function serialForNow() {
-  return `OPT-${Math.floor(Date.now() / TICK_MS)}`;
+  return `UNIT-${Math.floor(Date.now() / TICK_MS)}`;
 }
 
 function clamp(value: number, min: number, max: number) {

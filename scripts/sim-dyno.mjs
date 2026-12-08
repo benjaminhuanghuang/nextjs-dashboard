@@ -5,7 +5,7 @@ const TICK_MS = 2500;
 // Buckets by wall-clock time so this independent process and sim-plc.mjs
 // stamp events for the "same" unit without any shared state between them.
 function serialForNow() {
-  return `OPT-${Math.floor(Date.now() / TICK_MS)}`;
+  return `UNIT-${Math.floor(Date.now() / TICK_MS)}`;
 }
 
 function clamp(value, min, max) {
