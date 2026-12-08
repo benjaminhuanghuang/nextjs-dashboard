@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import type { ProductionEvent } from "./types";
 
 export const PRODUCTION_EVENT = "production-event";
+export const PRODUCTION_RESET = "production-reset";
 
 declare global {
   var __productionEventBus: EventEmitter | undefined;
@@ -18,4 +19,13 @@ export function emitProductionEvent(event: ProductionEvent) {
 export function onProductionEvent(listener: (event: ProductionEvent) => void) {
   eventBus.on(PRODUCTION_EVENT, listener);
   return () => eventBus.off(PRODUCTION_EVENT, listener);
+}
+
+export function emitProductionReset() {
+  eventBus.emit(PRODUCTION_RESET);
+}
+
+export function onProductionReset(listener: () => void) {
+  eventBus.on(PRODUCTION_RESET, listener);
+  return () => eventBus.off(PRODUCTION_RESET, listener);
 }

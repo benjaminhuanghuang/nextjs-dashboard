@@ -40,7 +40,8 @@ type EventMessage = {
   event: ProductionEvent;
   stations: StationLiveState[];
 };
-type StreamMessage = SnapshotMessage | EventMessage;
+type ResetMessage = { type: "reset" };
+type StreamMessage = SnapshotMessage | EventMessage | ResetMessage;
 
 interface ChartPoint {
   seq: number;
@@ -141,6 +142,14 @@ export function LiveDashboard() {
             SERIALS_TRACKED_LIMIT
           )
         );
+        return;
+      }
+
+      if (message.type === "reset") {
+        setStations([]);
+        setEvents([]);
+        setChartData([]);
+        setSerialsSeen([]);
         return;
       }
 

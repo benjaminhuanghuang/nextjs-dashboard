@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge";
 import { LiveDashboard } from "@/components/dashboard/live-dashboard";
 
 export default function LineWatcherPage() {

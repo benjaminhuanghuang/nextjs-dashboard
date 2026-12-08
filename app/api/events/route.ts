@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
 import { productionEvents } from "@/lib/db/schema";
 import { and, desc, eq } from "drizzle-orm";
+import { emitProductionReset } from "@/lib/manufacturing/bus";
+import { metricsStore } from "@/lib/manufacturing/metrics-store";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -25,4 +27,13 @@ export async function GET(request: Request) {
     .limit(limit);
 
   return Response.json({ events });
+}
+
+export async function DELETE() {
+  const deleted = await db
+    .delete(productionEvents)
+    .returning({ id: productionEvents.id });
+  metricsStore.reset();
+  emitProductionReset();
+  return Response.json({ ok: true, deleted: deleted.length });
 }

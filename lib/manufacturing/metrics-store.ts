@@ -64,6 +64,11 @@ class MetricsStore {
       recentEvents: this.recentEvents,
     };
   }
+
+  reset() {
+    this.stations.clear();
+    this.recentEvents = [];
+  }
 }
 
 declare global {

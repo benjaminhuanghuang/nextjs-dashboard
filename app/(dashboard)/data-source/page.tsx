@@ -1,3 +1,4 @@
+import { ClearDataButton } from "@/components/dashboard/clear-data-button";
 import { ServiceToggles } from "@/components/dashboard/service-toggles";
 
 export default function DataSourcePage() {
@@ -15,6 +16,7 @@ export default function DataSourcePage() {
       </div>
 
       <ServiceToggles />
+      <ClearDataButton />
     </div>
   );
 }

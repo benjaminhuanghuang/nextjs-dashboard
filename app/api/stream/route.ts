@@ -1,11 +1,12 @@
 import "@/lib/manufacturing/init";
-import { onProductionEvent } from "@/lib/manufacturing/bus";
+import { onProductionEvent, onProductionReset } from "@/lib/manufacturing/bus";
 import { metricsStore } from "@/lib/manufacturing/metrics-store";
 import type { ProductionEvent } from "@/lib/manufacturing/types";
 
 export async function GET() {
   const encoder = new TextEncoder();
-  let unsubscribe: () => void;
+  let unsubscribeEvent: () => void;
+  let unsubscribeReset: () => void;
 
   const stream = new ReadableStream({
     start(controller) {
@@ -15,7 +16,7 @@ export async function GET() {
         )
       );
 
-      unsubscribe = onProductionEvent((event: ProductionEvent) => {
+      unsubscribeEvent = onProductionEvent((event: ProductionEvent) => {
         try {
           controller.enqueue(
             encoder.encode(
@@ -27,12 +28,23 @@ export async function GET() {
             )
           );
         } catch {
-          unsubscribe();
+          unsubscribeEvent();
+          unsubscribeReset();
+        }
+      });
+
+      unsubscribeReset = onProductionReset(() => {
+        try {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "reset" })}\n\n`));
+        } catch {
+          unsubscribeEvent();
+          unsubscribeReset();
         }
       });
     },
     cancel() {
-      unsubscribe?.();
+      unsubscribeEvent?.();
+      unsubscribeReset?.();
     },
   });
 
