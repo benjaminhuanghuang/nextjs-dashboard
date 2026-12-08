@@ -25,7 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { STATION_NAMES } from "@/lib/manufacturing/types";
-import { SERIES_COLORS } from "@/lib/manufacturing/colors";
+import { useChartColors } from "@/components/dashboard/use-chart-colors";
 
 interface EventRow {
   id: number;
@@ -63,6 +63,7 @@ export function HistoryBrowser() {
   const [serial, setSerial] = useState("");
   const [rows, setRows] = useState<EventRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { series: seriesColors, chrome } = useChartColors();
 
   // setRows/setError run inside the .then()/.catch() continuations (separate
   // closures from fetchEvents' own body) rather than synchronously at the top
@@ -253,16 +254,16 @@ export function HistoryBrowser() {
         <CardContent className="h-56">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={stationCounts}>
-              <CartesianGrid stroke="#e7e7e7" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#666666" }} />
-              <YAxis tick={{ fontSize: 12, fill: "#666666" }} allowDecimals={false} />
+              <CartesianGrid stroke={chrome.grid} vertical={false} />
+              <XAxis dataKey="name" tick={{ fontSize: 12, fill: chrome.ink }} />
+              <YAxis tick={{ fontSize: 12, fill: chrome.ink }} allowDecimals={false} />
               <Tooltip />
               <Bar
                 dataKey="count"
                 radius={[4, 4, 0, 0]}
                 shape={(props: BarShapeProps) => {
                   const payload = props.payload as { stationId: number };
-                  return <Rectangle {...props} fill={SERIES_COLORS[payload.stationId]} />;
+                  return <Rectangle {...props} fill={seriesColors[payload.stationId]} />;
                 }}
               />
             </BarChart>

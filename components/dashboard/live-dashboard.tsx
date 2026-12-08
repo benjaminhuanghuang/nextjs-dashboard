@@ -24,7 +24,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { STATION_NAMES, type ProductionEvent } from "@/lib/manufacturing/types";
 import type { StationLiveState } from "@/lib/manufacturing/metrics-store";
-import { SERIES_COLORS, STATUS_COLORS } from "@/lib/manufacturing/colors";
+import { STATUS_COLORS } from "@/lib/manufacturing/colors";
+import { useChartColors } from "@/components/dashboard/use-chart-colors";
 
 const HISTORY_LENGTH = 30;
 const EVENT_LOG_LIMIT = 30;
@@ -116,6 +117,7 @@ export function LiveDashboard() {
   const [chartData, setChartData] = useState<ChartPoint[]>([]);
   const [serialsSeen, setSerialsSeen] = useState<string[]>([]);
   const [connected, setConnected] = useState(false);
+  const { series: seriesColors, chrome } = useChartColors();
 
   useEffect(() => {
     const source = new EventSource("/api/stream");
@@ -259,7 +261,7 @@ export function LiveDashboard() {
                 <p className="text-muted-foreground">Cycle</p>
                 <p
                   className="tabular-nums font-medium"
-                  style={{ color: SERIES_COLORS[station.stationId] }}
+                  style={{ color: seriesColors[station.stationId] }}
                 >
                   {station.cycleTimeSec}s
                 </p>
@@ -303,15 +305,15 @@ export function LiveDashboard() {
           <CardContent className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData}>
-                <CartesianGrid stroke="#e7e7e7" vertical={false} />
-                <XAxis dataKey="seq" tick={{ fontSize: 12, fill: "#666666" }} />
+                <CartesianGrid stroke={chrome.grid} vertical={false} />
+                <XAxis dataKey="seq" tick={{ fontSize: 12, fill: chrome.ink }} />
                 <YAxis
-                  tick={{ fontSize: 12, fill: "#666666" }}
+                  tick={{ fontSize: 12, fill: chrome.ink }}
                   label={{
                     value: "seconds",
                     angle: -90,
                     position: "insideLeft",
-                    fill: "#666666",
+                    fill: chrome.ink,
                     fontSize: 12,
                   }}
                 />
@@ -322,7 +324,7 @@ export function LiveDashboard() {
                     key={name}
                     type="monotone"
                     dataKey={name}
-                    stroke={SERIES_COLORS[Number(stationId)]}
+                    stroke={seriesColors[Number(stationId)]}
                     strokeWidth={2}
                     dot={false}
                     isAnimationActive={false}
